@@ -1,7 +1,8 @@
 {
   "name": "model-orchestra",
   "owner": {
-    "name": "Mira Ebrahim"
+    "name": "Mira Ebrahim",
+    "url": "https://github.com/jonoe-uk"
   },
   "metadata": {
     "description": "Multi-model orchestration for Claude: Gemini, OpenAI and local Llama as tools under one Claude orchestrator."

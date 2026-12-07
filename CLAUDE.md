@@ -42,8 +42,10 @@ providers_status), input_files, usage log, spending caps, confidence escalation,
 structured output on all providers, bearer-token HTTP mode, Dockerfile.
 Not yet tested against the real Gemini/OpenAI/Ollama APIs.
 
-Before publishing: replace `YOUR_NAME` (plugin.json, marketplace.json, LICENSE) and the
-server URL in `managed-agents/model-desk.md`.
+Repo: `jonoe-uk/model-orchestra` (private for now; the open-source core is prepared:
+CI in `.github/workflows/ci.yml`, CONTRIBUTING, SECURITY, CHANGELOG, `examples/`).
+Still to do before making it public: test against the real Gemini/OpenAI/Ollama APIs.
+Paid extras are planned separately and do not belong in this repo.
 
 ## Backlog (agreed ideas, not built)
 - Response cache (sqlite, keyed on provider+model+prompt+schema, TTL)

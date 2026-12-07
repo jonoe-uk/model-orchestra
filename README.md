@@ -1,5 +1,11 @@
 # model-orchestra
 
+[![CI](https://github.com/jonoe-uk/model-orchestra/actions/workflows/ci.yml/badge.svg)](https://github.com/jonoe-uk/model-orchestra/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Let Claude use Gemini, OpenAI and a local Llama as tools, with spending caps,
+checked output and private data kept on your machine.**
+
 Multi-model orchestration where **Claude is the conductor** and Gemini, OpenAI and a
 local Llama are instruments it plays when they are the better tool for the job.
 
@@ -29,16 +35,19 @@ local Llama are instruments it plays when they are the better tool for the job.
 | Daily spending caps | `MAX_DAILY_USD`, `MAX_DAILY_USD_GEMINI`, `MAX_DAILY_USD_OPENAI`; enforced in code before each call | A hard stop, not just an instruction. Fails closed if a capped model has no price |
 | Structured output everywhere | `json_schema` now works on Gemini and OpenAI too (native where supported, then validated and repaired once) | Same checked output from any provider; needed for escalation |
 
-## What changed from the original plan, and why
+## Design choices
 
-| Original idea | What this does instead | Reason |
-|---|---|---|
-| Other models as Managed Agents subagents | Other models are **MCP tools**; Claude agents call them | Managed Agents subagents must be Claude models. Tools keep one accountable orchestrator. |
-| Gemini for "Google-related tasks" | Gemini for **Google-grounded web facts** and Google-ecosystem know-how | Gemini's API can't see your Gmail/Drive/Calendar. Claude's own Google connectors do that. |
-| ChatGPT for "business" | OpenAI as an **independent second opinion / critique** | Its value is a different perspective, so Claude drafts and OpenAI challenges. |
-| Llama for "tasks it's good at" | Llama for **private + bulk, narrow jobs with a JSON schema** | Schema-constrained, validated, auto-repaired output is what stops Claude having to rewrite it. Private data never leaves your machine. |
-| — | `cross_check` tool | For high-stakes facts: disagreement between models flags risk. |
-| — | Privacy + approval rules in the skill | No secrets/client data to cloud models; no real-world actions without your yes. |
+- **One model in charge.** Gemini, OpenAI and Llama are MCP tools, not peers. Claude
+  briefs them, checks what comes back and owns the final answer.
+- **Route by strength, not brand.** Gemini for live, Google-grounded facts; OpenAI
+  for an independent critique; a local Llama for private and bulk work with a JSON
+  schema; `cross_check` when a fact is high-stakes.
+- **Gemini can't see your Gmail, Drive or Calendar** through its API. Claude's own
+  connectors handle your accounts.
+- **Private by default.** Nothing escalates to a cloud model unless you ask, and the
+  routing skill tells Claude never to send secrets or client data there.
+- **Limits in code, not just instructions.** Spending caps, file-access rules and
+  schema checks are enforced by the server.
 
 ## What's in the box
 
@@ -59,6 +68,7 @@ plugins/model-orchestra/
     Dockerfile                       ← for remote/cloud deployment
 managed-agents/                      ← optional cloud version on Claude Managed Agents
   orchestrator.md coder.md reviewer.md model-desk.md
+examples/                            ← ready-to-paste prompts and sample data
 ```
 
 ## Option A: Claude Code plugin (recommended; includes local Llama)
@@ -90,19 +100,20 @@ export MAX_DAILY_USD_OPENAI=2
 
 The first start takes a little longer while `uv` installs the server's dependencies.
 
-**3. Install** (once the repo is on GitHub)
+**3. Install**
 
 ```
-/plugin marketplace add YOUR_GITHUB_USER/model-orchestra
+/plugin marketplace add jonoe-uk/model-orchestra
 /plugin install model-orchestra@model-orchestra
 ```
 
-Or try it locally before publishing: `/plugin marketplace add ./path/to/model-orchestra`.
+Or from a local checkout: `/plugin marketplace add ./path/to/model-orchestra`.
 
 **4. Check it:** ask Claude "run providers_status". Then try:
 "What changed in UK freelance IR35 rules this year? Use Gemini with Google Search
 and cite sources." or "Classify every row in enquiries.csv as lead, spam or support
-with local_batch, escalating unsure ones to qwen3:32b." Later: "Show my usage_report."
+with local_batch, escalating unsure ones to local:qwen3:32b." Later: "Show my usage_report."
+More ready-to-paste prompts and sample data are in [`examples/`](examples/).
 
 ### Claude Desktop (without the plugin system)
 
@@ -173,19 +184,25 @@ Notes:
   replace them with the agent IDs it printed for coder, reviewer and model-desk.
 - Not available on Amazon Bedrock (`multiagent_20261001` isn't supported there).
 
-## Publishing
+## Status
 
-1. Push this folder to a public GitHub repo. That repo *is* the marketplace;
-   people install it with the two `/plugin` commands above.
-2. Optional: publish the server alone to PyPI (`uv build && uv publish` in
-   `server/`) so others can run `uvx model-orchestra` without the plugin.
-3. Tag releases and bump `version` in `plugin.json`, `marketplace.json` and
-   `pyproject.toml` together.
+Version 0.2.0, beta. All 40 tests pass with HTTP mocked. The plugin has not yet been
+run against the live Gemini, OpenAI and Ollama APIs, so please
+[open an issue](https://github.com/jonoe-uk/model-orchestra/issues) if something doesn't work with a real key.
+
+## Roadmap
+
+- Retries with backoff on 429/5xx, and a fallback from Gemini to OpenAI web search
+- Response cache (SQLite, keyed on provider, model, prompt and schema, with a TTL)
+- Golden-set evals per task type, to choose models and thresholds with numbers
+- Secret and PII redaction enforced in code before any cloud call
+- Treating Gemini's web-grounded output as untrusted data (prompt-injection hygiene)
+- `models.yaml` aliases (fast / cheap / smart) and any OpenAI-compatible endpoint
+  (LM Studio, vLLM, OpenRouter)
+- PyPI release so the server runs with `uvx model-orchestra`
 
 ## Tools reference
 
-| Tool | Key arguments | Returns |
-|---|---|---|
 All three ask tools also take `input_files` and `json_schema`; with a schema they
 return `data`, `valid` and (if invalid) `validation_errors`. Every result has
 `usage: {input_tokens, output_tokens, cost_usd, latency_s}`.
@@ -245,7 +262,20 @@ uv run --extra test pytest           # 40 tests, all HTTP mocked
 uv run model-orchestra --transport http   # local HTTP on 127.0.0.1:8000/mcp
 ```
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the ground rules.
+
+### Releasing
+
+1. Bump `version` together in `server/pyproject.toml`, `__init__.py`,
+   `plugin.json` and `marketplace.json` (CI fails if they differ), and move the
+   "Unreleased" notes in `CHANGELOG.md` under the new version.
+2. Tag the release (`git tag v0.x.y`) and push the tag. The repo itself is the
+   plugin marketplace, so users get the new version on their next update.
+3. Optional: publish the server to PyPI (`uv build && uv publish` in `server/`).
+
 ## Security
+
+Report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
 
 - Calls to Gemini/OpenAI send your prompt to those companies under their terms.
   The skill tells Claude not to send secrets or client-confidential data there.

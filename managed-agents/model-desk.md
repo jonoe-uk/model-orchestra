@@ -4,7 +4,7 @@ model: claude-sonnet-5-5
 mcp_servers:
   - type: url
     name: model-orchestra
-    url: https://YOUR-DEPLOYED-SERVER.example.com/mcp
+    url: https://<your-server-host>/mcp  # set this to your deployed server
 tools:
   - type: agent_toolset_20260401
   - type: mcp_toolset

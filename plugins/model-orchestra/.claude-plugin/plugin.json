@@ -6,5 +6,15 @@
     "name": "Mira Ebrahim"
   },
   "license": "MIT",
-  "keywords": ["multi-agent", "orchestration", "gemini", "openai", "ollama", "llama", "mcp"]
+  "keywords": [
+    "multi-agent",
+    "orchestration",
+    "gemini",
+    "openai",
+    "ollama",
+    "llama",
+    "mcp"
+  ],
+  "homepage": "https://github.com/jonoe-uk/model-orchestra",
+  "repository": "https://github.com/jonoe-uk/model-orchestra"
 }
