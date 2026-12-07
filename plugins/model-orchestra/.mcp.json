@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "model-orchestra": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--project", "${CLAUDE_PLUGIN_ROOT}/server", "model-orchestra"],
+      "env": {
+        "GEMINI_API_KEY": "${GEMINI_API_KEY:-}",
+        "OPENAI_API_KEY": "${OPENAI_API_KEY:-}",
+        "GEMINI_MODEL": "${GEMINI_MODEL:-}",
+        "OPENAI_MODEL": "${OPENAI_MODEL:-}",
+        "LOCAL_MODEL": "${LOCAL_MODEL:-}",
+        "OLLAMA_HOST": "${OLLAMA_HOST:-}",
+        "MAX_DAILY_USD": "${MAX_DAILY_USD:-}",
+        "MAX_DAILY_USD_GEMINI": "${MAX_DAILY_USD_GEMINI:-}",
+        "MAX_DAILY_USD_OPENAI": "${MAX_DAILY_USD_OPENAI:-}",
+        "MODEL_ORCHESTRA_ALLOWED_DIRS": "${MODEL_ORCHESTRA_ALLOWED_DIRS:-}",
+        "MODEL_ORCHESTRA_HOME": "${MODEL_ORCHESTRA_HOME:-}"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "model-orchestra",
+  "version": "0.2.0",
+  "description": "Claude as the orchestrator: delegate to Gemini (Google-grounded), OpenAI (second opinion) and a local Llama via Ollama, with a routing skill that decides when and checks the results.",
+  "author": {
+    "name": "Mira Ebrahim"
+  },
+  "license": "MIT",
+  "keywords": ["multi-agent", "orchestration", "gemini", "openai", "ollama", "llama", "mcp"]
+}

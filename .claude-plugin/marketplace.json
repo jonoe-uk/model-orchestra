@@ -1,0 +1,17 @@
+{
+  "name": "model-orchestra",
+  "owner": {
+    "name": "Mira Ebrahim"
+  },
+  "metadata": {
+    "description": "Multi-model orchestration for Claude: Gemini, OpenAI and local Llama as tools under one Claude orchestrator."
+  },
+  "plugins": [
+    {
+      "name": "model-orchestra",
+      "source": "./plugins/model-orchestra",
+      "description": "MCP server + routing skill that lets Claude delegate to Gemini, OpenAI and a local Ollama model, then check their work.",
+      "version": "0.2.0"
+    }
+  ]
+}
