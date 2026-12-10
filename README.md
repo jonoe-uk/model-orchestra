@@ -64,7 +64,7 @@ plugins/model-orchestra/
       batch.py       local_batch + escalation
       usage.py       usage log, prices, spending caps, report
       files.py       safe input_files reading
-    tests/                           ← 40 tests, no network needed
+    tests/                           ← 41 tests, no network needed
     Dockerfile                       ← for remote/cloud deployment
 managed-agents/                      ← optional cloud version on Claude Managed Agents
   orchestrator.md coder.md reviewer.md model-desk.md
@@ -186,7 +186,7 @@ Notes:
 
 ## Status
 
-Version 0.2.0, beta. All 40 tests pass with HTTP mocked. The plugin has not yet been
+Version 0.2.0, beta. All 41 tests pass with HTTP mocked. The plugin has not yet been
 run against the live Gemini, OpenAI and Ollama APIs, so please
 [open an issue](https://github.com/jonoe-uk/model-orchestra/issues) if something doesn't work with a real key.
 
@@ -258,7 +258,7 @@ whether a model is up to the job at all.
 
 ```bash
 cd plugins/model-orchestra/server
-uv run --extra test pytest           # 40 tests, all HTTP mocked
+uv run --extra test pytest           # 41 tests, all HTTP mocked
 uv run model-orchestra --transport http   # local HTTP on 127.0.0.1:8000/mcp
 ```
 

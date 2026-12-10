@@ -84,6 +84,19 @@ async def test_local_schema_repairs_once(monkeypatch):
     assert "failed validation" in repair_msgs[-1]["content"]
 
 
+async def test_local_schema_is_also_in_the_prompt(monkeypatch):
+    # Some Ollama runners ignore `format`; the model must still see the expected shape.
+    def handler(req):
+        body = json.loads(req.content)
+        assert body["format"] == SCHEMA
+        assert json.dumps(SCHEMA) in body["messages"][-1]["content"]
+        return httpx.Response(200, json={"message": {"content": '{"label": "lead"}'}})
+
+    mock_client(monkeypatch, handler)
+    out = await call("local_ask", prompt="classify", json_schema=SCHEMA)
+    assert out["valid"] is True
+
+
 async def test_local_schema_gives_up_and_says_so(monkeypatch):
     mock_client(monkeypatch, lambda req: httpx.Response(200, json={"message": {"content": "not json"}}))
     out = await call("local_ask", prompt="classify", json_schema=SCHEMA)
