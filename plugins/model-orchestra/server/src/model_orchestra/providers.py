@@ -185,6 +185,9 @@ async def _raw_openai(client, prompt, *, system, model, json_schema, max_output_
 
 
 async def _raw_local(client, prompt, *, system, model, json_schema, max_output_tokens, **_):
+    if json_schema is not None:
+        # Some Ollama runners ignore `format`, so state the schema in the prompt as well.
+        prompt += _schema_instruction(json_schema)
     messages = ([{"role": "system", "content": system}] if system else []) + [
         {"role": "user", "content": prompt}]
     body: dict[str, Any] = {"model": model, "messages": messages, "stream": False,

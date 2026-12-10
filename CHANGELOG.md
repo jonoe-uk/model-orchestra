@@ -5,6 +5,8 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 ## Unreleased
 
 - Open-source release prep: CI, contributing and security guides, examples.
+- Fix: local calls now also state the JSON schema in the prompt. Some Ollama runners
+  ignore `format`, which made small models return the wrong shape and escalate every item.
 
 ## 0.2.0
 

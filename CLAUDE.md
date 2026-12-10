@@ -21,7 +21,7 @@ setup for Claude Managed Agents (`ant apply`).
 ## Commands
 ```bash
 cd plugins/model-orchestra/server
-uv run --extra test pytest -q          # 40 tests, HTTP fully mocked
+uv run --extra test pytest -q          # 41 tests, HTTP fully mocked
 uv run model-orchestra                 # stdio server
 claude plugin validate . && claude plugin validate plugins/model-orchestra   # from repo root
 ```
