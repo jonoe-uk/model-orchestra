@@ -31,7 +31,7 @@ jobs:
       - name: Coverage summary
         if: always() && matrix.python-version == '3.12' && hashFiles('plugins/model-orchestra/server/.coverage') != ''
         run: |
-          { echo "### Coverage (model-orchestra server)"; echo; uv run --extra test coverage report --format=markdown; } > coverage.md
+          { echo "### Coverage (model-orchestra server)"; echo; uv run --extra test coverage report --format=markdown --fail-under=0; } > coverage.md
           cat coverage.md >> "$GITHUB_STEP_SUMMARY"
       - name: Comment coverage on the PR
         if: always() && matrix.python-version == '3.12' && github.event_name == 'pull_request' && hashFiles('plugins/model-orchestra/server/coverage.md') != ''
