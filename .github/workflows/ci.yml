@@ -11,6 +11,9 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # coverage comment
     strategy:
       fail-fast: false
       matrix:
@@ -23,8 +26,19 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Run tests (no network, HTTP is mocked)
-        run: uv run --extra test pytest -q
+      - name: Run tests with coverage (no network, HTTP is mocked; fails below fail_under)
+        run: uv run --extra test pytest -q --cov --cov-report=term
+      - name: Coverage summary
+        if: always() && matrix.python-version == '3.12' && hashFiles('plugins/model-orchestra/server/.coverage') != ''
+        run: |
+          { echo "### Coverage (model-orchestra server)"; echo; uv run --extra test coverage report --format=markdown; } > coverage.md
+          cat coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment coverage on the PR
+        if: always() && matrix.python-version == '3.12' && github.event_name == 'pull_request' && hashFiles('plugins/model-orchestra/server/coverage.md') != ''
+        uses: marocchino/sticky-pull-request-comment@v3
+        with:
+          header: coverage
+          path: plugins/model-orchestra/server/coverage.md
 
   manifests:
     runs-on: ubuntu-latest

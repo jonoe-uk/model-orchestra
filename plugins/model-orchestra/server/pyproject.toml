@@ -25,7 +25,7 @@ Homepage = "https://github.com/jonoe-uk/model-orchestra"
 Issues = "https://github.com/jonoe-uk/model-orchestra/issues"
 
 [project.optional-dependencies]
-test = ["pytest>=8", "pytest-asyncio>=0.23"]
+test = ["pytest>=8", "pytest-asyncio>=0.23", "pytest-cov>=6"]
 
 [project.scripts]
 model-orchestra = "model_orchestra.server:main"
@@ -40,3 +40,12 @@ packages = ["src/model_orchestra"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["model_orchestra"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
