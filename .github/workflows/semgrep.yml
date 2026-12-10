@@ -1,0 +1,37 @@
+name: Semgrep
+
+# Static analysis with the free Semgrep Community Edition rules (no account or token needed).
+# Action pinning by tag is this repo's convention, so the mutable-action-tag rule is left out.
+# On pull requests only findings the PR introduces fail the check; on main the full report is printed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: semgrep-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: semgrep/semgrep:1.188.0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: New findings in this PR
+        if: github.event_name == 'pull_request'
+        run: >-
+          semgrep scan --config p/default --metrics=off --exclude-rule yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+          --error --baseline-commit "${{ github.event.pull_request.base.sha }}"
+      - name: Full report
+        if: github.event_name != 'pull_request'
+        run: semgrep scan --config p/default --metrics=off --exclude-rule yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag

@@ -5,3 +5,6 @@ __pycache__/
 .pytest_cache/
 dist/
 .env
+.coverage
+coverage.xml
+coverage.md
